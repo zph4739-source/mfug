@@ -3,13 +3,234 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ED&C Training | Moldflow XR AI Fusion</title>
+    <title>ED&C Training Center | Moldflow XR AI</title>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css">
+    
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* --- 1. 기본 설정 및 변수 --- */
+        :root {
+            --bg-color: #050505; /* 딥 다크 배경 */
+            --card-bg: rgba(255, 255, 255, 0.03); /* 유리 질감 배경 */
+            --card-border: rgba(255, 255, 255, 0.08); /* 은은한 테두리 */
+            --text-main: #ffffff;
+            --text-sub: #94a3b8;
+            --accent-blue: #3b82f6;
+            --accent-purple: #8b5cf6;
+            --accent-orange: #f97316;
+            --neon-glow: 0 0 20px rgba(59, 130, 246, 0.2);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Inter', 'Noto Sans KR', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center; /* 화면 중앙 정렬 */
+            overflow-x: hidden;
+        }
+
+        /* --- 2. 배경 오로라 효과 --- */
+        .background-glow {
+            position: fixed;
+            top: -20%;
+            left: -20%;
+            width: 140%;
+            height: 140%;
+            background: radial-gradient(circle at 50% 50%, rgba(29, 78, 216, 0.15), transparent 60%),
+                        radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.1), transparent 50%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* --- 3. Bento Grid 레이아웃 --- */
+        .bento-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr); /* 4열 */
+            grid-template-rows: repeat(3, minmax(180px, auto)); /* 3행 */
+            gap: 20px;
+            width: 100%;
+            max-width: 1200px;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        /* --- 4. 카드(위젯) 공통 스타일 (Glassmorphism) --- */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            backdrop-filter: blur(12px); /* 유리 블러 효과 */
+            -webkit-backdrop-filter: blur(12px);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* 텍스트 타이포그래피 */
+        h1 { font-size: 2.2rem; font-weight: 800; line-height: 1.2; margin: 0 0 16px 0; letter-spacing: -0.02em; }
+        h3 { font-size: 0.85rem; font-weight: 600; color: var(--text-sub); margin: 0 0 16px 0; text-transform: uppercase; letter-spacing: 0.05em; display: flex; align-items: center; justify-content: space-between; }
+        p { color: var(--text-sub); font-size: 0.9rem; line-height: 1.6; margin: 0; }
+        
+        .text-gradient {
+            background: linear-gradient(to right, #60a5fa, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* --- 5. 섹션별 스타일 --- */
+
+        /* [A] Hero Card (2x2) */
+        .hero-card {
+            grid-column: span 2;
+            grid-row: span 2;
+            justify-content: flex-end;
+        }
+        .hero-card video {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            object-fit: cover;
+            opacity: 0.5; /* 배경 영상 투명도 */
+            z-index: 0;
+        }
+        .hero-card .content { position: relative; z-index: 1; }
+        .badge {
+            display: inline-block; padding: 6px 12px;
+            background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px; font-size: 0.75rem; font-weight: 600; margin-bottom: 12px;
+        }
+        .btn-primary {
+            display: inline-flex; align-items: center; margin-top: 20px;
+            padding: 10px 24px; background: #fff; color: #000;
+            text-decoration: none; border-radius: 30px; font-weight: 700; font-size: 0.9rem;
+            transition: 0.3s;
+        }
+        .btn-primary:hover { background: #cbd5e1; }
+        .btn-primary i { margin-left: 8px; }
+
+        /* [B] AI Automation Card (2x1) */
+        .ai-card {
+            grid-column: span 1;
+            grid-row: span 2;
+        }
+        .video-container {
+            width: 100%; border-radius: 12px; overflow: hidden;
+            margin-bottom: 15px; border: 1px solid rgba(255,255,255,0.1);
+            flex-grow: 1; display: flex; align-items: center;
+        }
+        .rounded-video { width: 100%; height: 100%; object-fit: cover; }
+        .tech-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; }
+        .tech-tags span {
+            font-size: 0.7rem; background: rgba(139, 92, 246, 0.15); color: #c4b5fd;
+            padding: 4px 8px; border-radius: 6px;
+        }
+
+        /* [C] Advanced Tech Card (1x1) */
+        .tech-card {
+            grid-column: span 1;
+            grid-row: span 2;
+        }
+        .video-preview {
+            width: 100%; height: 120px; border-radius: 12px; overflow: hidden;
+            margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.1);
+        }
+        .video-preview video { width: 100%; height: 100%; object-fit: cover; }
+        .tech-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .tech-item {
+            background: rgba(255,255,255,0.05); border-radius: 12px;
+            padding: 10px; display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            font-size: 0.75rem; color: var(--text-sub); transition: 0.3s;
+        }
+        .tech-item:hover { background: rgba(255,255,255,0.1); color: #fff; }
+        .tech-item i { font-size: 1.2rem; margin-bottom: 6px; color: var(--text-main); }
+
+        /* [D] Profile (1x1) */
+        .profile-card {
+            grid-column: span 1;
+            grid-row: span 1;
+        }
+        .profile-header { display: flex; align-items: center; margin-bottom: 12px; }
+        .avatar {
+            width: 44px; height: 44px; background: #27272a; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; margin-right: 12px; color: #fff;
+        }
+        .social-links { margin-top: 16px; }
+        .social-links a { color: var(--text-sub); font-size: 1.2rem; margin-right: 12px; transition: 0.3s; }
+        .social-links a:hover { color: #fff; }
+
+        /* [E] Optimization/DOE Card (1x1) */
+        .xr-card {
+            grid-column: span 1;
+            grid-row: span 1;
+            text-align: center;
+        }
+        .circle-video-frame {
+            width: 100px; height: 100px; border-radius: 50%; overflow: hidden;
+            margin: 10px auto; border: 2px solid rgba(255,255,255,0.2);
+            box-shadow: var(--neon-glow); position: relative;
+        }
+        .circle-video-frame video { width: 100%; height: 100%; object-fit: cover; }
+
+        /* [F] Library List (2x1 가로 긴 형태) */
+        .library-card {
+            grid-column: span 2;
+            grid-row: span 1;
+            overflow-y: hidden;
+        }
+        .curriculum-list {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 15px;
+            height: 100%; overflow-y: auto;
+        }
+        .list-item {
+            display: flex; align-items: center; padding: 10px;
+            background: rgba(255,255,255,0.02); border-radius: 12px;
+            transition: 0.2s; cursor: pointer;
+        }
+        .list-item:hover { background: rgba(255,255,255,0.05); }
+        .icon-box {
+            width: 36px; height: 36px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center; margin-right: 12px; flex-shrink: 0;
+        }
+        .icon-box.blue { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+        .icon-box.orange { background: rgba(249, 115, 22, 0.2); color: #fb923c; }
+        .list-item h4 { margin: 0; font-size: 0.85rem; color: #fff; }
+        .list-item p { font-size: 0.7rem; color: #64748b; margin-top: 2px; }
+
+        /* --- 반응형 (모바일) --- */
+        @media (max-width: 1024px) {
+            .bento-container { grid-template-columns: repeat(2, 1fr); grid-template-rows: auto; }
+            .hero-card { grid-column: span 2; grid-row: auto; min-height: 300px; }
+            .ai-card, .tech-card { grid-column: span 1; grid-row: span 2; }
+            .library-card { grid-column: span 2; }
+        }
+
+        @media (max-width: 768px) {
+            .bento-container { grid-template-columns: 1fr; padding: 10px; }
+            .hero-card, .ai-card, .tech-card, .xr-card, .profile-card, .library-card {
+                grid-column: span 1 !important; grid-row: auto !important;
+            }
+            .tech-card { min-height: 300px; }
+            .curriculum-list { grid-template-columns: 1fr; }
+        }
+    </style>
 </head>
 <body>
 
@@ -18,121 +239,107 @@
     <main class="bento-container">
         
         <div class="card hero-card">
-            <div class="video-bg">
-                <video autoplay loop muted playsinline>
-                    <source src="videos/Analysis reports.mp4" type="video/mp4">
-                    Your browser does not support the video tag.
-                </video>
-                <div class="overlay"></div>
-            </div>
+            <video autoplay loop muted playsinline>
+                <source src="videos/Analysis reports.mp4" type="video/mp4">
+            </video>
             <div class="content">
-                <div class="badge">Six Sigma & CAE Expert</div>
+                <div class="badge">ED&C Training Center</div>
                 <h1>Digital Mold<br><span class="text-gradient">XR + AI Fusion</span></h1>
-                <p>Moldflow API 자동화와 XR 시각화를 통한<br>차세대 스마트 제조 솔루션</p>
-                <a href="mailto:contact@ednc.com" class="btn-primary">Contact Expert <i class="fas fa-arrow-right"></i></a>
+                <p>Moldflow와 AI, XR을 융합한<br>차세대 사출성형해석 기술 교육</p>
+                <a href="#" class="btn-primary">View Curriculum <i class="fas fa-arrow-right"></i></a>
             </div>
         </div>
 
         <div class="card ai-card">
-            <div class="card-header">
-                <div>
-                    <h3>AI & Automation</h3>
-                    <p>Python API 기반 자동화 프로세스</p>
-                </div>
-                <i class="fas fa-robot" style="color:var(--accent-purple)"></i>
-            </div>
+            <h3>AI & Automation <i class="fas fa-robot"></i></h3>
             <div class="video-container">
                 <video autoplay loop muted playsinline class="rounded-video">
                     <source src="videos/Automatic Programming Interface (API).mp4" type="video/mp4">
                 </video>
             </div>
+            <p style="margin-bottom: 10px;">Python API를 활용한<br>반복 작업 자동화 및 머신러닝 연동</p>
             <div class="tech-tags">
                 <span>#Python API</span>
-                <span>#Machine Learning</span>
                 <span>#Automation</span>
+                <span>#Machine Learning</span>
             </div>
         </div>
 
         <div class="card tech-card">
-            <h3>Advanced Process</h3>
+            <h3>Advanced Process <i class="fas fa-layer-group"></i></h3>
             <div class="video-preview">
-                <video autoplay loop muted playsinline width="100%">
+                <video autoplay loop muted playsinline>
                     <source src="videos/3D Resin Transfer Molding (RTM).mp4" type="video/mp4">
                 </video>
             </div>
             <div class="tech-grid">
-                <div class="tech-item"><i class="fas fa-layer-group"></i><span>RTM/Comp</span></div>
-                <div class="tech-item"><i class="fas fa-random"></i><span>Bi-Injection</span></div>
+                <div class="tech-item"><i class="fas fa-compress-arrows-alt"></i><span>Comp/RTM</span></div>
+                <div class="tech-item"><i class="fas fa-random"></i><span>Bi-Inject</span></div>
                 <div class="tech-item"><i class="fas fa-wind"></i><span>Gas-Assist</span></div>
                 <div class="tech-item"><i class="fas fa-microchip"></i><span>MuCell</span></div>
+                <div class="tech-item"><i class="fas fa-cube"></i><span>Moldflow</span></div>
+                <div class="tech-item"><i class="fab fa-unity"></i><span>Unity XR</span></div>
             </div>
         </div>
 
         <div class="card xr-card">
-            <div class="xr-content">
-                <h3>Data Optimization</h3>
-                <p>DOE & Dataset Creation</p>
-                
-                <div class="circle-video-frame">
-                     <video autoplay loop muted playsinline>
-                        <source src="videos/Design Of Experiments.mp4" type="video/mp4">
-                    </video>
-                </div>
-                
-                <div class="xr-tags">
-                    <span>#DOE</span>
-                    <span>#Optimization</span>
-                    <span>#BigData</span>
-                </div>
+            <h3>Data Optimization</h3>
+            <div class="circle-video-frame">
+                 <video autoplay loop muted playsinline>
+                    <source src="videos/Design Of Experiments.mp4" type="video/mp4">
+                </video>
+            </div>
+            <p>Design of Experiments</p>
+            <div class="tech-tags" style="justify-content: center; margin-top: 10px;">
+                <span>#DOE</span>
+                <span>#BigData</span>
             </div>
         </div>
 
         <div class="card profile-card">
             <div class="profile-header">
-                <div class="avatar">
-                    <i class="fas fa-user-tie"></i>
-                </div>
+                <div class="avatar"><i class="fas fa-user-tie"></i></div>
                 <div>
-                    <h3>Expert</h3>
-                    <p class="role">Technical Director</p>
+                    <h3 style="margin:0; font-size:0.9rem;">Expert</h3>
+                    <p class="role" style="font-size:0.75rem;">Six Sigma Black Belt</p>
                 </div>
             </div>
-            <p class="desc">사출성형해석, 기술 교육 및 컨설팅 총괄.<br>Six Sigma Black Belt.</p>
+            <p style="font-size: 0.8rem; margin-top: 8px;">ED&C 기술 교육 및 컨설팅 총괄. 사출성형해석 전문가.</p>
             <div class="social-links">
                 <a href="#"><i class="fab fa-github"></i></a>
                 <a href="#"><i class="fab fa-linkedin"></i></a>
             </div>
         </div>
 
-        <div class="card curriculum-card">
-            <h3>Training Video Library</h3>
+        <div class="card library-card">
+            <h3>Technical Library</h3>
             <div class="curriculum-list">
                 <div class="list-item">
-                    <div class="icon-box blue"><i class="fas fa-search-location"></i></div>
-                    <div class="info">
-                        <h4>Gate Location Optimization</h4>
-                        <p>Best gate location.mp4</p>
-                    </div>
-                </div>
-                <div class="list-item">
-                    <div class="icon-box orange"><i class="fas fa-compress-arrows-alt"></i></div>
+                    <div class="icon-box orange"><i class="fas fa-exclamation-triangle"></i></div>
                     <div class="info">
                         <h4>Defect Analysis</h4>
-                        <p>Birefringence.mp4 / Flatness...</p>
+                        <p>Flatness & Birefringence</p>
                     </div>
                 </div>
                 <div class="list-item">
-                    <div class="icon-box purple"><i class="fas fa-code-branch"></i></div>
+                    <div class="icon-box blue"><i class="fas fa-pencil-ruler"></i></div>
                     <div class="info">
-                        <h4>Collaboration</h4>
-                        <p>Shared Views.mp4</p>
+                        <h4>Geometry Edit</h4>
+                        <p>Direct Geometry Editing</p>
                     </div>
                 </div>
-                 <div class="list-item">
-                    <div class="icon-box blue"><i class="fas fa-tools"></i></div>
+                <div class="list-item">
+                    <div class="icon-box blue"><i class="fas fa-map-marker-alt"></i></div>
                     <div class="info">
-                        <h4>Meshing Technology</h4>
-                        <p>Automatic Mesh Sizing.mp4</p>
+                        <h4>Optimization</h4>
+                        <p>Best Gate Location</p>
+                    </div>
+                </div>
+                <div class="list-item">
+                    <div class="icon-box blue"><i class="fas fa-snowflake"></i></div>
+                    <div class="info">
+                        <h4>Cooling System</h4>
+                        <p>Coolant Flow Analysis</p>
                     </div>
                 </div>
             </div>
@@ -140,9 +347,5 @@
 
     </main>
 
-    <script>
-        // 비디오 로딩 최적화 등 필요시 스크립트 추가
-        // 현재는 autoplay로 설정됨
-    </script>
 </body>
 </html>
