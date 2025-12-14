@@ -3,349 +3,730 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ED&C Training Center | Moldflow XR AI</title>
-    
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
+    <title>Moldflow MuCell Expert Training V11</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 
     <style>
-        /* --- 1. 기본 설정 및 변수 --- */
-        :root {
-            --bg-color: #050505; /* 딥 다크 배경 */
-            --card-bg: rgba(255, 255, 255, 0.03); /* 유리 질감 배경 */
-            --card-border: rgba(255, 255, 255, 0.08); /* 은은한 테두리 */
-            --text-main: #ffffff;
-            --text-sub: #94a3b8;
-            --accent-blue: #3b82f6;
-            --accent-purple: #8b5cf6;
-            --accent-orange: #f97316;
-            --neon-glow: 0 0 20px rgba(59, 130, 246, 0.2);
-        }
-
-        body {
-            margin: 0;
-            padding: 0;
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            font-family: 'Inter', 'Noto Sans KR', sans-serif;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center; /* 화면 중앙 정렬 */
-            overflow-x: hidden;
-        }
-
-        /* --- 2. 배경 오로라 효과 --- */
-        .background-glow {
-            position: fixed;
-            top: -20%;
-            left: -20%;
-            width: 140%;
-            height: 140%;
-            background: radial-gradient(circle at 50% 50%, rgba(29, 78, 216, 0.15), transparent 60%),
-                        radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.1), transparent 50%);
-            z-index: -1;
-            pointer-events: none;
-        }
-
-        /* --- 3. Bento Grid 레이아웃 --- */
-        .bento-container {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr); /* 4열 */
-            grid-template-rows: repeat(3, minmax(180px, auto)); /* 3행 */
-            gap: 20px;
-            width: 100%;
-            max-width: 1200px;
-            padding: 20px;
-            box-sizing: border-box;
-        }
-
-        /* --- 4. 카드(위젯) 공통 스타일 (Glassmorphism) --- */
-        .card {
-            background: var(--card-bg);
-            border: 1px solid var(--card-border);
-            border-radius: 24px;
-            backdrop-filter: blur(12px); /* 유리 블러 효과 */
-            -webkit-backdrop-filter: blur(12px);
-            padding: 24px;
-            display: flex;
-            flex-direction: column;
-            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
-            overflow: hidden;
-            position: relative;
-        }
-
-        .card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);
-            border-color: rgba(255, 255, 255, 0.2);
-        }
-
-        /* 텍스트 타이포그래피 */
-        h1 { font-size: 2.2rem; font-weight: 800; line-height: 1.2; margin: 0 0 16px 0; letter-spacing: -0.02em; }
-        h3 { font-size: 0.85rem; font-weight: 600; color: var(--text-sub); margin: 0 0 16px 0; text-transform: uppercase; letter-spacing: 0.05em; display: flex; align-items: center; justify-content: space-between; }
-        p { color: var(--text-sub); font-size: 0.9rem; line-height: 1.6; margin: 0; }
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap');
+        body { font-family: 'Noto Sans KR', sans-serif; background-color: #f8fafc; color: #334155; }
         
-        .text-gradient {
-            background: linear-gradient(to right, #60a5fa, #c084fc);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
+        /* Layout & Scroll */
+        .main-container { height: calc(100vh - 80px); display: flex; flex-direction: column; }
+        .scroll-area { overflow-y: auto; padding-right: 14px; height: 100%; }
+        .scroll-area::-webkit-scrollbar { width: 8px; }
+        .scroll-area::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 4px; }
 
-        /* --- 5. 섹션별 스타일 --- */
+        /* Tabs */
+        .tab-btn { transition: all 0.2s ease; border-bottom: 3px solid transparent; opacity: 0.7; font-weight: 600; font-size: 0.9rem; }
+        .tab-btn.active { border-color: #f97316; opacity: 1; color: #c2410c; font-weight: 800; background-color: #fff7ed; } 
+        .tab-btn:hover { opacity: 1; background-color: #fff7ed; }
 
-        /* [A] Hero Card (2x2) */
-        .hero-card {
-            grid-column: span 2;
-            grid-row: span 2;
-            justify-content: flex-end;
-        }
-        .hero-card video {
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            object-fit: cover;
-            opacity: 0.5; /* 배경 영상 투명도 */
-            z-index: 0;
-        }
-        .hero-card .content { position: relative; z-index: 1; }
-        .badge {
-            display: inline-block; padding: 6px 12px;
-            background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 20px; font-size: 0.75rem; font-weight: 600; margin-bottom: 12px;
-        }
-        .btn-primary {
-            display: inline-flex; align-items: center; margin-top: 20px;
-            padding: 10px 24px; background: #fff; color: #000;
-            text-decoration: none; border-radius: 30px; font-weight: 700; font-size: 0.9rem;
-            transition: 0.3s;
-        }
-        .btn-primary:hover { background: #cbd5e1; }
-        .btn-primary i { margin-left: 8px; }
+        /* Accordion */
+        details > summary { list-style: none; cursor: pointer; padding: 18px; background: white; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 12px; font-weight: 700; font-size: 1.05rem; display: flex; justify-content: space-between; align-items: center; transition: 0.2s; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+        details[open] > summary { border-color: #fdba74; background-color: #fff7ed; color: #c2410c; }
+        details > .content { padding: 24px; background: white; border: 1px solid #e2e8f0; border-top: none; margin-top: -10px; border-radius: 0 0 10px 10px; line-height: 1.7; font-size: 0.95rem; color: #475569; }
 
-        /* [B] AI Automation Card (2x1) */
-        .ai-card {
-            grid-column: span 1;
-            grid-row: span 2;
-        }
-        .video-container {
-            width: 100%; border-radius: 12px; overflow: hidden;
-            margin-bottom: 15px; border: 1px solid rgba(255,255,255,0.1);
-            flex-grow: 1; display: flex; align-items: center;
-        }
-        .rounded-video { width: 100%; height: 100%; object-fit: cover; }
-        .tech-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; }
-        .tech-tags span {
-            font-size: 0.7rem; background: rgba(139, 92, 246, 0.15); color: #c4b5fd;
-            padding: 4px 8px; border-radius: 6px;
-        }
+        /* Infographic Box */
+        .infographic-box { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; margin: 20px 0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); position: relative; overflow: hidden; }
+        .info-header { font-size: 0.85rem; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+        .info-header::before { content: ''; width: 4px; height: 16px; background: #f97316; display: block; border-radius: 2px; }
 
-        /* [C] Advanced Tech Card (1x1) */
-        .tech-card {
-            grid-column: span 1;
-            grid-row: span 2;
-        }
-        .video-preview {
-            width: 100%; height: 120px; border-radius: 12px; overflow: hidden;
-            margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.1);
-        }
-        .video-preview video { width: 100%; height: 100%; object-fit: cover; }
-        .tech-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .tech-item {
-            background: rgba(255,255,255,0.05); border-radius: 12px;
-            padding: 10px; display: flex; flex-direction: column;
-            align-items: center; justify-content: center;
-            font-size: 0.75rem; color: var(--text-sub); transition: 0.3s;
-        }
-        .tech-item:hover { background: rgba(255,255,255,0.1); color: #fff; }
-        .tech-item i { font-size: 1.2rem; margin-bottom: 6px; color: var(--text-main); }
-
-        /* [D] Profile (1x1) */
-        .profile-card {
-            grid-column: span 1;
-            grid-row: span 1;
-        }
-        .profile-header { display: flex; align-items: center; margin-bottom: 12px; }
-        .avatar {
-            width: 44px; height: 44px; background: #27272a; border-radius: 50%;
-            display: flex; align-items: center; justify-content: center; margin-right: 12px; color: #fff;
-        }
-        .social-links { margin-top: 16px; }
-        .social-links a { color: var(--text-sub); font-size: 1.2rem; margin-right: 12px; transition: 0.3s; }
-        .social-links a:hover { color: #fff; }
-
-        /* [E] Optimization/DOE Card (1x1) */
-        .xr-card {
-            grid-column: span 1;
-            grid-row: span 1;
-            text-align: center;
-        }
-        .circle-video-frame {
-            width: 100px; height: 100px; border-radius: 50%; overflow: hidden;
-            margin: 10px auto; border: 2px solid rgba(255,255,255,0.2);
-            box-shadow: var(--neon-glow); position: relative;
-        }
-        .circle-video-frame video { width: 100%; height: 100%; object-fit: cover; }
-
-        /* [F] Library List (2x1 가로 긴 형태) */
-        .library-card {
-            grid-column: span 2;
-            grid-row: span 1;
-            overflow-y: hidden;
-        }
-        .curriculum-list {
-            display: grid; grid-template-columns: 1fr 1fr; gap: 15px;
-            height: 100%; overflow-y: auto;
-        }
-        .list-item {
-            display: flex; align-items: center; padding: 10px;
-            background: rgba(255,255,255,0.02); border-radius: 12px;
-            transition: 0.2s; cursor: pointer;
-        }
-        .list-item:hover { background: rgba(255,255,255,0.05); }
-        .icon-box {
-            width: 36px; height: 36px; border-radius: 8px;
-            display: flex; align-items: center; justify-content: center; margin-right: 12px; flex-shrink: 0;
-        }
-        .icon-box.blue { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
-        .icon-box.orange { background: rgba(249, 115, 22, 0.2); color: #fb923c; }
-        .list-item h4 { margin: 0; font-size: 0.85rem; color: #fff; }
-        .list-item p { font-size: 0.7rem; color: #64748b; margin-top: 2px; }
-
-        /* --- 반응형 (모바일) --- */
-        @media (max-width: 1024px) {
-            .bento-container { grid-template-columns: repeat(2, 1fr); grid-template-rows: auto; }
-            .hero-card { grid-column: span 2; grid-row: auto; min-height: 300px; }
-            .ai-card, .tech-card { grid-column: span 1; grid-row: span 2; }
-            .library-card { grid-column: span 2; }
-        }
-
-        @media (max-width: 768px) {
-            .bento-container { grid-template-columns: 1fr; padding: 10px; }
-            .hero-card, .ai-card, .tech-card, .xr-card, .profile-card, .library-card {
-                grid-column: span 1 !important; grid-row: auto !important;
-            }
-            .tech-card { min-height: 300px; }
-            .curriculum-list { grid-template-columns: 1fr; }
-        }
+        /* Steps */
+        .step-card { position: relative; padding-left: 45px; margin-bottom: 30px; }
+        .step-card::before { content: ''; position: absolute; left: 15px; top: 35px; bottom: -20px; width: 2px; background: #e2e8f0; }
+        .step-card:last-child::before { display: none; }
+        .step-num { position: absolute; left: 0; top: 0; width: 32px; height: 32px; background: #f97316; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; z-index: 10; box-shadow: 0 2px 4px rgba(249, 115, 22, 0.3); }
+        
+        .eng-title { display: block; font-size: 0.8em; color: #64748b; font-weight: 500; }
     </style>
 </head>
-<body>
+<body class="h-screen flex flex-col overflow-hidden">
 
-    <div class="background-glow"></div>
-
-    <main class="bento-container">
-        
-        <div class="card hero-card">
-            <video autoplay loop muted playsinline>
-                <source src="videos/Analysis reports.mp4" type="video/mp4">
-            </video>
-            <div class="content">
-                <div class="badge">ED&C Training Center</div>
-                <h1>Digital Mold<br><span class="text-gradient">XR + AI Fusion</span></h1>
-                <p>Moldflow와 AI, XR을 융합한<br>차세대 사출성형해석 기술 교육</p>
-                <a href="#" class="btn-primary">View Curriculum <i class="fas fa-arrow-right"></i></a>
-            </div>
-        </div>
-
-        <div class="card ai-card">
-            <h3>AI & Automation <i class="fas fa-robot"></i></h3>
-            <div class="video-container">
-                <video autoplay loop muted playsinline class="rounded-video">
-                    <source src="videos/Automatic Programming Interface (API).mp4" type="video/mp4">
-                </video>
-            </div>
-            <p style="margin-bottom: 10px;">Python API를 활용한<br>반복 작업 자동화 및 머신러닝 연동</p>
-            <div class="tech-tags">
-                <span>#Python API</span>
-                <span>#Automation</span>
-                <span>#Machine Learning</span>
-            </div>
-        </div>
-
-        <div class="card tech-card">
-            <h3>Advanced Process <i class="fas fa-layer-group"></i></h3>
-            <div class="video-preview">
-                <video autoplay loop muted playsinline>
-                    <source src="videos/3D Resin Transfer Molding (RTM).mp4" type="video/mp4">
-                </video>
-            </div>
-            <div class="tech-grid">
-                <div class="tech-item"><i class="fas fa-compress-arrows-alt"></i><span>Comp/RTM</span></div>
-                <div class="tech-item"><i class="fas fa-random"></i><span>Bi-Inject</span></div>
-                <div class="tech-item"><i class="fas fa-wind"></i><span>Gas-Assist</span></div>
-                <div class="tech-item"><i class="fas fa-microchip"></i><span>MuCell</span></div>
-                <div class="tech-item"><i class="fas fa-cube"></i><span>Moldflow</span></div>
-                <div class="tech-item"><i class="fab fa-unity"></i><span>Unity XR</span></div>
-            </div>
-        </div>
-
-        <div class="card xr-card">
-            <h3>Data Optimization</h3>
-            <div class="circle-video-frame">
-                 <video autoplay loop muted playsinline>
-                    <source src="videos/Design Of Experiments.mp4" type="video/mp4">
-                </video>
-            </div>
-            <p>Design of Experiments</p>
-            <div class="tech-tags" style="justify-content: center; margin-top: 10px;">
-                <span>#DOE</span>
-                <span>#BigData</span>
-            </div>
-        </div>
-
-        <div class="card profile-card">
-            <div class="profile-header">
-                <div class="avatar"><i class="fas fa-user-tie"></i></div>
+    <header class="bg-white border-b border-slate-200 h-20 flex-none z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-6 h-full flex justify-between items-center">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 flex items-center justify-center bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md text-white overflow-hidden p-1">
+                    <img src="moldflow_아이콘.png" alt="M" class="w-full h-full object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='block'">
+                    <i class="fa-solid fa-m hidden text-2xl font-black"></i>
+                </div>
                 <div>
-                    <h3 style="margin:0; font-size:0.9rem;">Expert</h3>
-                    <p class="role" style="font-size:0.75rem;">Six Sigma Black Belt</p>
+                    <h1 class="text-2xl font-black text-slate-800 tracking-tight">Microcellular Foaming Master Class</h1>
+                    <p class="text-xs font-bold text-orange-600">ED&C Moldflow Deep-Dive Education</p>
                 </div>
             </div>
-            <p style="font-size: 0.8rem; margin-top: 8px;">ED&C 기술 교육 및 컨설팅 총괄. 사출성형해석 전문가.</p>
-            <div class="social-links">
-                <a href="#"><i class="fab fa-github"></i></a>
-                <a href="#"><i class="fab fa-linkedin"></i></a>
-            </div>
-        </div>
-
-        <div class="card library-card">
-            <h3>Technical Library</h3>
-            <div class="curriculum-list">
-                <div class="list-item">
-                    <div class="icon-box orange"><i class="fas fa-exclamation-triangle"></i></div>
-                    <div class="info">
-                        <h4>Defect Analysis</h4>
-                        <p>Flatness & Birefringence</p>
-                    </div>
-                </div>
-                <div class="list-item">
-                    <div class="icon-box blue"><i class="fas fa-pencil-ruler"></i></div>
-                    <div class="info">
-                        <h4>Geometry Edit</h4>
-                        <p>Direct Geometry Editing</p>
-                    </div>
-                </div>
-                <div class="list-item">
-                    <div class="icon-box blue"><i class="fas fa-map-marker-alt"></i></div>
-                    <div class="info">
-                        <h4>Optimization</h4>
-                        <p>Best Gate Location</p>
-                    </div>
-                </div>
-                <div class="list-item">
-                    <div class="icon-box blue"><i class="fas fa-snowflake"></i></div>
-                    <div class="info">
-                        <h4>Cooling System</h4>
-                        <p>Coolant Flow Analysis</p>
-                    </div>
-                </div>
+            <div class="text-right hidden md:block">
+                <p class="text-sm font-bold text-slate-700">Developed by Peter Hwang</p>
+                <p class="text-xs font-medium text-slate-400 bg-slate-100 px-2 py-1 rounded inline-block mt-1">Moldflow Expert</p>
             </div>
         </div>
+    </header>
 
+    <div class="bg-white border-b border-slate-200 flex-none z-20">
+        <div class="max-w-7xl mx-auto px-6 flex gap-2">
+            <button onclick="switchTab('theory')" id="tab-theory" class="tab-btn active px-5 py-4 flex items-center gap-2">
+                <i class="fa-solid fa-book-open"></i> 심층 이론 <span class="text-[10px] font-normal">(Theory)</span>
+            </button>
+            <button onclick="switchTab('practice')" id="tab-practice" class="tab-btn px-5 py-4 flex items-center gap-2">
+                <i class="fa-solid fa-laptop-code"></i> Moldflow 실습 <span class="text-[10px] font-normal">(Practice)</span>
+            </button>
+            <button onclick="switchTab('sim')" id="tab-sim" class="tab-btn px-5 py-4 flex items-center gap-2">
+                <i class="fa-solid fa-sliders"></i> 공정 최적화 <span class="text-[10px] font-normal">(Correlation)</span>
+            </button>
+            <button onclick="switchTab('physics')" id="tab-physics" class="tab-btn px-5 py-4 flex items-center gap-2">
+                <i class="fa-solid fa-microscope"></i> 물성 피팅 <span class="text-[10px] font-normal">(Fitting)</span>
+            </button>
+        </div>
+    </div>
+
+    <main class="flex-grow bg-slate-50 relative overflow-hidden">
+        <div class="max-w-7xl mx-auto h-full p-6">
+            
+            <div id="content-theory" class="h-full flex flex-col">
+                <div class="scroll-area pr-6 pb-20">
+                    
+                    <details class="group open">
+                        <summary>
+                            <span>1. 초임계 유체 거동과 상변화 <span class="eng-title inline ml-2">(SCF Physics & Phase Diagram)</span></span>
+                            <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180"></i>
+                        </summary>
+                        <div class="content">
+                            <p class="mb-4"><strong>초임계 유체(Supercritical Fluid, SCF)</strong>는 임계점(Critical Point) 이상의 온도와 압력에서 존재하며, 기체의 <strong>확산성(Diffusivity)</strong>과 액체의 <strong>용해력(Solubility)</strong>을 동시에 가집니다. 이 특성 덕분에 폴리머 내로 빠르게 침투하여 단상 용액(Single Phase Solution)을 형성할 수 있습니다.</p>
+                            
+                            <div class="infographic-box bg-slate-50 border-dashed">
+                                <div class="info-header">SCF PHASE DIAGRAM (상평형도)</div>
+                                <div class="flex flex-col md:flex-row items-center justify-center gap-8">
+                                    <canvas id="phaseDiagram" width="450" height="320" class="bg-white rounded border border-slate-300 shadow-sm"></canvas>
+                                    <div class="text-sm space-y-4">
+                                        <div class="bg-white p-3 rounded border shadow-sm">
+                                            <strong class="text-slate-800 block mb-1">Axis Definition (축 설명)</strong>
+                                            <ul class="text-xs text-slate-600 list-disc list-inside">
+                                                <li><strong>X-Axis:</strong> Temperature ($T$) - 온도</li>
+                                                <li><strong>Y-Axis:</strong> Pressure ($P$) - 압력</li>
+                                            </ul>
+                                        </div>
+                                        <div class="bg-white p-3 rounded border shadow-sm">
+                                            <strong class="text-orange-600 block mb-1">Triple Point (삼중점)</strong>
+                                            고체, 액체, 기체가 평형을 이루며 공존하는 상태.
+                                        </div>
+                                        <div class="bg-white p-3 rounded border shadow-sm">
+                                            <strong class="text-purple-600 block mb-1">Critical Point (임계점)</strong>
+                                            기체와 액체의 구분이 사라지는 지점.
+                                            <ul class="text-xs text-slate-500 mt-2 list-disc list-inside">
+                                                <li>$N_2$: $T_c = -147^\circ C$, $P_c = 34$ bar</li>
+                                                <li>$CO_2$: $T_c = 31^\circ C$, $P_c = 72$ bar</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </details>
+
+                    <details class="group">
+                        <summary>
+                            <span>2. 기초 및 Cell 구조 비교 <span class="eng-title inline ml-2">(Microstructure: Chemical vs MuCell)</span></span>
+                            <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180"></i>
+                        </summary>
+                        <div class="content">
+                            <p class="mb-4">
+                                MuCell 공정의 핵심은 기포 핵생성률(Nucleation Rate)을 폭발적으로 증가시켜 <strong>$10^9$ cells/cc 이상의 초미세 기포</strong>를 만드는 것입니다.
+                                아래는 <strong>400$\mu m$ $\times$ 400$\mu m$ (확대 단면)</strong> 공간 내에서의 기포 분포 차이를 시각화한 것입니다.
+                            </p>
+                            
+                            <div class="infographic-box">
+                                <div class="info-header">CELL DENSITY & SIZE COMPARISON (Zoomed View: 400$\mu$m x 400$\mu$m)</div>
+                                <div class="grid grid-cols-2 gap-8 text-center">
+                                    <div class="relative">
+                                        <canvas id="cellLow" width="200" height="200" class="mx-auto border-4 border-slate-300 bg-slate-100 rounded-lg shadow-inner"></canvas>
+                                        <div class="mt-3">
+                                            <h4 class="font-bold text-slate-700">미세발포 (Chemical)</h4>
+                                            <p class="text-xs font-mono text-slate-500">Low Density (~$10^5$ cells/cc)</p>
+                                            <p class="text-xs text-red-600 mt-1 font-bold bg-red-50 inline-block px-2 py-1 rounded">Avg Dia: ~200 $\mu m$ (약 4개)</p>
+                                        </div>
+                                    </div>
+                                    <div class="relative">
+                                        <canvas id="cellHigh" width="200" height="200" class="mx-auto border-4 border-orange-300 bg-orange-50 rounded-lg shadow-inner"></canvas>
+                                        <div class="mt-3">
+                                            <h4 class="font-bold text-orange-700">초미세발포 (MuCell)</h4>
+                                            <p class="text-xs font-mono text-slate-500">High Density (~$10^9$ cells/cc)</p>
+                                            <p class="text-xs text-green-600 mt-1 font-bold bg-green-50 inline-block px-2 py-1 rounded">Avg Dia: ~20 $\mu m$ (약 400개)</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <p class="text-xs text-center mt-6 text-slate-400 border-t pt-2">
+                                    * 기포가 미세할수록 응력 집중이 분산되어 충격 강도(Impact Strength)가 유지됩니다.
+                                </p>
+                            </div>
+                        </div>
+                    </details>
+
+                    <details class="group">
+                        <summary>
+                            <span>3. 점도 감소 메커니즘과 Moldflow 수식 <span class="eng-title inline ml-2">(Viscosity Reduction Model)</span></span>
+                            <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180"></i>
+                        </summary>
+                        <div class="content">
+                            <p class="mb-4">SCF가 용해되면 고분자 사슬 간의 자유 부피(Free Volume)가 증가하여 점도가 낮아집니다. Moldflow는 이를 반영하기 위해 수정된 Cross-WLF 모델을 사용합니다.</p>
+                            
+                            <div class="bg-slate-900 text-white p-6 rounded-lg text-center font-mono text-sm shadow-xl mb-6 border border-slate-700">
+                                <div class="text-lg mb-4 tracking-wider text-orange-300">
+                                    $$ \eta = \eta_r \cdot (1 - \varphi)^{w} \cdot \exp(v_2 C + v_3 C^2) $$
+                                </div>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-left text-xs pt-4 border-t border-slate-700">
+                                    <div>
+                                        <strong class="text-blue-400 block mb-1 text-sm">$\eta_r$ (Reference Viscosity)</strong>
+                                        순수 폴리머의 점도. 온도($T$)와 전단율($\dot{\gamma}$)에 따라 결정됨.
+                                    </div>
+                                    <div>
+                                        <strong class="text-green-400 block mb-1 text-sm">$(1 - \varphi)^{w}$ (Volume Effect)</strong>
+                                        기포 부피 분율($\varphi$)이 증가하면 유효 유동 단면적이 줄어들어 점도가 겉보기에 감소함.
+                                    </div>
+                                    <div>
+                                        <strong class="text-orange-400 block mb-1 text-sm">$\exp(C)$ (Plasticization)</strong>
+                                        가스 농도($C$)에 의한 가소화 효과. 가장 지배적인 인자로, 농도가 높을수록 점도가 지수적으로 하락함.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </details>
+
+                    <details class="group">
+                        <summary>
+                            <span>4. 실무 문제 해결 및 정합성 향상 가이드 <span class="eng-title inline ml-2">(Troubleshooting & Correlation)</span></span>
+                            <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180"></i>
+                        </summary>
+                        <div class="content">
+                            
+                            <div class="mb-8 p-5 bg-slate-50 border-l-4 border-blue-600 rounded-r shadow-sm">
+                                <h4 class="font-bold text-slate-800 mb-3 text-sm uppercase tracking-wide"><i class="fa-solid fa-book-open-reader mr-2"></i> General Guidelines for Accuracy</h4>
+                                <ul class="text-sm text-slate-600 space-y-2 list-disc list-inside">
+                                    <li><strong>입력 데이터의 정확성:</strong> 실제 장비의 가스 주입량(wt%)과 용해 압력을 정확히 측정하여 입력해야 합니다.</li>
+                                    <li><strong>Mesh 해상도:</strong> MuCell은 Skin 층(Solid)과 Core 층(Foam)의 거동이 다르므로, 두께 방향 Mesh Layer가 부족하면 해석 오차가 커집니다. (3D 권장)</li>
+                                    <li><strong>장비 특성 반영:</strong> 실제 사출기의 V/P 절환 응답 속도와 해석상의 이상적인 절환 사이의 간극을 고려해야 합니다.</li>
+                                </ul>
+                            </div>
+
+                            <div class="infographic-box">
+                                <div class="info-header">TROUBLESHOOTING MATRIX</div>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                    <div class="bg-red-50 p-5 rounded-xl border border-red-100 shadow-sm">
+                                        <div class="font-bold text-red-700 text-sm mb-3 flex items-center gap-2"><i class="fa-solid fa-scale-unbalanced"></i> 중량 불일치</div>
+                                        <p class="text-xs mb-3 text-slate-600"><strong>원인:</strong> V/P 절환 기준이 실제 장비(Pos)와 해석(Vol %) 간 상이함.</p>
+                                        <div class="bg-white p-3 rounded text-xs border border-red-200">
+                                            <strong>Solution:</strong> V/P Switch를 <strong>'By % Weight Reduction'</strong>으로 설정하여 강제 목표 부여.
+                                        </div>
+                                    </div>
+                                    <div class="bg-yellow-50 p-5 rounded-xl border border-yellow-100 shadow-sm">
+                                        <div class="font-bold text-yellow-700 text-sm mb-3 flex items-center gap-2"><i class="fa-solid fa-ruler-combined"></i> 과도한 변형</div>
+                                        <p class="text-xs mb-3 text-slate-600"><strong>원인:</strong> Skin-Core 구조의 두께 비율 계산 부정확.</p>
+                                        <div class="bg-white p-3 rounded text-xs border border-yellow-200">
+                                            <strong>Solution:</strong> 3D Mesh 레이어를 두께 방향으로 <strong>최소 10~12개 이상</strong> 설정.
+                                        </div>
+                                    </div>
+                                    <div class="bg-blue-50 p-5 rounded-xl border border-blue-100 shadow-sm">
+                                        <div class="font-bold text-blue-700 text-sm mb-3 flex items-center gap-2"><i class="fa-solid fa-bullseye"></i> Cell 크기 오차</div>
+                                        <p class="text-xs mb-3 text-slate-600"><strong>원인:</strong> 핵생성 모델 계수가 재료와 맞지 않음.</p>
+                                        <div class="bg-white p-3 rounded text-xs border border-blue-200">
+                                            <strong>Solution:</strong> SEM 분석 후 <strong>물성 피팅 탭</strong>에서 F1, F2 계수 보정.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </details>
+
+                </div>
+            </div>
+
+            <div id="content-practice" class="hidden h-full flex flex-col">
+                <div class="bg-white rounded-2xl shadow-lg border border-slate-200 h-full flex flex-col overflow-hidden">
+                    <div class="p-6 border-b border-slate-100 bg-orange-50/30">
+                        <h2 class="text-lg font-bold text-slate-800"><i class="fa-solid fa-laptop-code text-orange-500 mr-2"></i> Moldflow 해석 절차 가이드 (Practice Guide)</h2>
+                    </div>
+                    <div class="scroll-area p-8">
+                        
+                        <div class="step-card">
+                            <div class="step-num">1</div>
+                            <h3 class="step-title">Preprocessing: Mesh & Material Strategy</h3>
+                            <div class="bg-slate-50 p-6 rounded-xl border border-slate-200 text-sm space-y-6">
+                                <div>
+                                    <h4 class="font-bold text-slate-700 mb-2 border-b border-slate-300 pb-1">1. Mesh Type Selection (격자 선정)</h4>
+                                    <p class="text-slate-600 mb-2">Microcellular 해석의 정확도는 두께 방향의 해상도에 의해 결정됩니다.</p>
+                                    <ul class="list-disc list-inside text-xs text-slate-500 bg-white p-4 rounded border space-y-2">
+                                        <li><strong>3D Mesh (Highly Recommended):</strong> 두께 방향으로 <strong>최소 10개 (권장 12개) Layer</strong>를 생성해야 합니다. Skin(Solid) 층과 Core(Foam) 층의 경계를 명확히 구분하고, 복잡한 형상의 기포 분포를 예측하는 데 필수적입니다.</li>
+                                        <li><strong>Midplane/Dual Domain:</strong> 제한적으로 사용 가능하나, V/P 절환 이후부터만 핵생성 계산이 수행되며, 두께 방향의 정밀한 분포 확인이 어렵습니다.</li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-slate-700 mb-2 border-b border-slate-300 pb-1">2. Material Selection (재료 선택)</h4>
+                                    <p class="text-slate-600 text-xs">MuCell 전용 데이터(가스 용해도, 확산계수 등)가 있는 재료를 선택하는 것이 이상적입니다. 데이터가 없는 경우 유사 계열 재료의 MuCell 데이터를 참조하거나, 초기 단계에서는 'Constant Nucleation Density' 모델을 사용하여 경향성을 파악하십시오.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="step-card">
+                            <div class="step-num">2</div>
+                            <h3 class="step-title">Process Settings: Critical Configurations</h3>
+                            <div class="bg-slate-50 p-6 rounded-xl border border-slate-200 text-sm space-y-6">
+                                
+                                <div class="grid grid-cols-1 gap-4">
+                                    <div class="p-3 bg-white border rounded shadow-sm">
+                                        <span class="block text-xs font-bold text-blue-600 mb-1">Process Type</span>
+                                        <p>반드시 <strong>Thermoplastics Microcellular Injection Molding</strong>을 선택해야 가스 관련 탭이 활성화됩니다.</p>
+                                    </div>
+                                    
+                                    <div class="p-3 bg-white border rounded shadow-sm">
+                                        <span class="block text-xs font-bold text-orange-600 mb-1">Initial Gas Amount</span>
+                                        <p>초기 가스 농도를 <strong>중량비(wt%)</strong>로 입력합니다 (통상 0.3% ~ 0.5%).</p>
+                                        <p class="text-xs text-slate-400 mt-1">* 화학 발포제(CBA) 사용 시: 'Chemical blowing agent' 선택 후 가스 변환율(Conversion %) 입력.</p>
+                                    </div>
+
+                                    <div class="p-3 bg-white border border-l-4 border-l-red-500 rounded shadow-sm">
+                                        <span class="block text-xs font-bold text-red-600 mb-1">V/P Switch-over (핵심)</span>
+                                        <p class="mb-2"><strong>"By % Weight Reduction"</strong> 또는 <strong>"By Part Weight"</strong> 설정을 강력히 권장합니다.</p>
+                                        <p class="text-xs bg-red-50 p-2 rounded text-red-800">
+                                            <strong>Why?</strong> 발포 공정은 미성형(Short shot) 상태에서 기포 팽창으로 잔여 공간을 채웁니다. 따라서 부피(% Volume)보다는 <strong>목표 중량</strong>을 기준으로 제어하는 것이 실제 물리 현상과 일치합니다.
+                                        </p>
+                                    </div>
+
+                                    <div class="p-3 bg-white border rounded shadow-sm">
+                                        <span class="block text-xs font-bold text-green-600 mb-1">Pack/Hold Settings</span>
+                                        <p>MuCell은 내부 기포압이 보압 역할을 하므로, 기계적 보압은 <strong>Pressure = 0</strong>으로 설정합니다. 단, 게이트가 즉시 닫히지 않도록 Time은 짧게 부여하거나 Cooling Time을 충분히 설정합니다.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="step-card">
+                            <div class="step-num">3</div>
+                            <h3 class="step-title">Interpretation of Results (주요 결과 해석)</h3>
+                            <div class="bg-slate-50 p-6 rounded-xl border border-slate-200 text-sm space-y-4">
+                                <p class="text-slate-600 mb-2">해석 완료 후 확인해야 할 주요 결과 항목과 판단 기준입니다.</p>
+                                
+                                <div class="space-y-3">
+                                    <div class="flex gap-3 items-start">
+                                        <div class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs font-bold whitespace-nowrap w-32 text-center">Density (밀도)</div>
+                                        <div class="text-xs text-slate-600">제품 내부의 밀도 분포를 확인합니다. Core 층의 밀도가 낮고 Skin 층이 Solid에 가까운지 확인하여 경량화 효율을 판단합니다.</div>
+                                    </div>
+                                    <div class="flex gap-3 items-start">
+                                        <div class="bg-purple-100 text-purple-800 px-2 py-1 rounded text-xs font-bold whitespace-nowrap w-32 text-center">Bubble Radius</div>
+                                        <div class="text-xs text-slate-600">기포 크기 분포입니다. 표면 근처는 작고(억제됨), 중심부는 크게(성장함) 나타나야 정상입니다. 기포가 너무 크면 물성 저하 원인이 됩니다.</div>
+                                    </div>
+                                    <div class="flex gap-3 items-start">
+                                        <div class="bg-green-100 text-green-800 px-2 py-1 rounded text-xs font-bold whitespace-nowrap w-32 text-center">Grow Rate</div>
+                                        <div class="text-xs text-slate-600">기포 성장 속도입니다. 특정 부위에서 급격히 성장하면 터짐(Coalescence)이나 표면 불량(Swirl) 가능성이 있습니다.</div>
+                                    </div>
+                                    <div class="flex gap-3 items-start">
+                                        <div class="bg-orange-100 text-orange-800 px-2 py-1 rounded text-xs font-bold whitespace-nowrap w-32 text-center">Weight Reduction</div>
+                                        <div class="text-xs text-slate-600">Log 파일에서 최종 성형품의 중량을 확인하여 목표 감소율(예: 10%)에 도달했는지 검증합니다.</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <div id="content-sim" class="hidden h-full flex flex-col md:flex-row gap-6">
+                <div class="w-full md:w-4/12 bg-white rounded-2xl shadow-lg border border-slate-200 p-6 flex flex-col">
+                    <h3 class="font-bold text-slate-800 mb-6 flex items-center gap-2">
+                        <i class="fa-solid fa-sliders text-orange-500"></i> 공정 최적화 (Correlation)
+                    </h3>
+                    
+                    <div class="space-y-8 flex-grow">
+                        <div>
+                            <label class="flex justify-between text-sm font-bold text-slate-600 mb-2">
+                                <span>Gas Content (SCF %)</span>
+                                <span class="text-orange-600 bg-orange-50 px-2 py-0.5 rounded text-sm font-bold" id="val-gas">0.5%</span>
+                            </label>
+                            <input type="range" id="input-gas" min="0" max="1.5" step="0.05" value="0.5" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-orange-600">
+                            <p class="text-[10px] text-slate-400 mt-1 font-bold">Correlation: Gas $\uparrow$ $\Rightarrow$ Viscosity $\downarrow$, Weight $\downarrow$</p>
+                        </div>
+                        <div>
+                            <label class="flex justify-between text-sm font-bold text-slate-600 mb-2">
+                                <span>Injection Speed (mm/s)</span>
+                                <span class="text-orange-600 bg-orange-50 px-2 py-0.5 rounded text-sm font-bold" id="val-speed">50</span>
+                            </label>
+                            <input type="range" id="input-speed" min="10" max="200" step="5" value="50" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-orange-600">
+                            <p class="text-[10px] text-slate-400 mt-1 font-bold">Correlation: Speed $\uparrow$ $\Rightarrow$ $\Delta P/dt$ $\uparrow$ $\Rightarrow$ Cell Size $\downarrow$</p>
+                        </div>
+                        <div>
+                            <label class="flex justify-between text-sm font-bold text-slate-600 mb-2">
+                                <span>Melt Temperature (°C)</span>
+                                <span class="text-orange-600 bg-orange-50 px-2 py-0.5 rounded text-sm font-bold" id="val-temp">240</span>
+                            </label>
+                            <input type="range" id="input-temp" min="200" max="280" step="5" value="240" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-orange-600">
+                            <p class="text-[10px] text-slate-400 mt-1 font-bold">Correlation: Temp $\uparrow$ $\Rightarrow$ Surface Quality $\uparrow$</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="w-full md:w-8/12 flex flex-col gap-6">
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 text-center">
+                            <div class="text-[10px] font-bold text-slate-400 uppercase">Weight Reduction</div>
+                            <div class="text-2xl font-black text-slate-800 mt-1" id="res-weight">0%</div>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 text-center">
+                            <div class="text-[10px] font-bold text-slate-400 uppercase">Warpage Index</div>
+                            <div class="text-2xl font-black text-slate-800 mt-1" id="res-warpage">100</div>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 text-center">
+                            <div class="text-[10px] font-bold text-slate-400 uppercase">Sink Mark Risk</div>
+                            <div class="text-2xl font-black text-slate-800 mt-1" id="res-sink">High</div>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 text-center">
+                            <div class="text-[10px] font-bold text-slate-400 uppercase">Surface Quality</div>
+                            <div class="text-2xl font-black text-slate-800 mt-1" id="res-surface">Good</div>
+                        </div>
+                    </div>
+
+                    <div class="flex-grow bg-white rounded-2xl shadow-lg border border-slate-200 p-4 relative flex flex-col justify-center items-center">
+                        <div style="width: 100%; height: 300px;">
+                            <canvas id="optimizationChart"></canvas>
+                        </div>
+                        <div class="mt-4 p-4 bg-orange-50 text-orange-900 text-sm rounded-lg border border-orange-100 text-center font-bold w-full shadow-sm">
+                            <span id="tradeoff-msg">파라미터를 조절하여 최적화 결과를 확인하세요.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="content-physics" class="hidden h-full flex flex-col md:flex-row gap-6">
+                <div class="w-full md:w-4/12 bg-white rounded-2xl shadow-lg border border-slate-200 p-6 flex flex-col overflow-y-auto">
+                    <h3 class="font-bold text-purple-700 mb-6 border-b border-purple-100 pb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-flask"></i> Fitted Nucleation Model
+                    </h3>
+                    
+                    <div class="mb-6 p-4 bg-slate-900 text-white rounded-lg text-xs font-mono shadow-inner leading-relaxed">
+                        <div class="text-center mb-3 text-sm">
+                            $$ J = F_1 \cdot \frac{2 C \Omega}{\pi} \sqrt{\frac{\gamma}{3 m k_B T}} \exp\left(-\frac{16 \pi \gamma^3 F_2}{3 k_B T (\Delta P)^2}\right) $$
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 text-[10px] text-slate-300">
+                            <div>$J$: Nucleation Rate</div>
+                            <div>$\Delta P$: Pressure Drop</div>
+                            <div>$C$: Gas Concentration</div>
+                            <div>$\gamma$: Surface Tension</div>
+                            <div>$T$: Temperature</div>
+                            <div>$F_1, F_2$: Fitting Params</div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-6">
+                        <div class="flex gap-2 p-1 bg-slate-100 rounded-lg">
+                            <button onclick="setGas('N2')" id="btn-n2" class="flex-1 py-2 text-xs font-bold rounded shadow-sm bg-white text-purple-700 border border-slate-200 transition">Nitrogen ($N_2$)</button>
+                            <button onclick="setGas('CO2')" id="btn-co2" class="flex-1 py-2 text-xs font-bold rounded text-slate-500 hover:bg-white hover:shadow-sm transition">Carbon Dioxide ($CO_2$)</button>
+                        </div>
+
+                        <div class="bg-purple-50 p-4 rounded-lg border border-purple-100 text-xs space-y-3">
+                            <strong class="text-purple-800 block border-b border-purple-200 pb-1 mb-2">📚 Material Data Dictionary</strong>
+                            <div>
+                                <strong class="text-slate-700">1. Surface Tension ($\gamma$)</strong>
+                                <p class="text-slate-600">핵생성 에너지 장벽($\Delta G$)을 결정합니다. 값이 클수록 기포 생성이 어렵습니다. ($N_2 > CO_2$)</p>
+                            </div>
+                            <div>
+                                <strong class="text-slate-700">2. Solubility ($k$)</strong>
+                                <p class="text-slate-600">헨리의 법칙 상수. 가스가 수지에 얼마나 녹을 수 있는지 결정합니다. ($CO_2$가 $N_2$보다 높음)</p>
+                            </div>
+                            <div>
+                                <strong class="text-slate-700">3. Diffusivity ($D$)</strong>
+                                <p class="text-slate-600">가스 분자의 이동 속도. 기포 성장 속도를 제어합니다. ($N_2$가 $CO_2$보다 빠름)</p>
+                            </div>
+                        </div>
+
+                        <hr class="border-slate-200">
+
+                        <div>
+                            <label class="flex justify-between text-xs font-bold text-slate-600 mb-1">
+                                <span>F1: Scaling Factor (개수 조절)</span>
+                                <span class="text-purple-600 font-bold" id="val-f1">1.0</span>
+                            </label>
+                            <input type="range" id="input-f1" min="0.1" max="10.0" step="0.1" value="1.0" class="w-full h-1.5 bg-slate-200 rounded-lg accent-purple-600 cursor-pointer">
+                            <p class="text-[10px] text-slate-400 mt-1">SEM 사진의 기포 수(Bubble Count)와 해석 결과를 맞출 때 사용 (Y축 이동).</p>
+                        </div>
+
+                        <div>
+                            <label class="flex justify-between text-xs font-bold text-slate-600 mb-1">
+                                <span>F2: Energy Barrier (압력 민감도)</span>
+                                <span class="text-purple-600 font-bold" id="val-f2">1.0</span>
+                            </label>
+                            <input type="range" id="input-f2" min="0.1" max="2.0" step="0.1" value="1.0" class="w-full h-1.5 bg-slate-200 rounded-lg accent-purple-600 cursor-pointer">
+                            <p class="text-[10px] text-slate-400 mt-1">기포 생성 시작 압력(Threshold)을 조절합니다. 낮을수록 핵생성이 쉽습니다.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="w-full md:w-8/12 bg-white rounded-2xl shadow-lg border border-slate-200 p-6 flex flex-col">
+                    <h3 class="text-sm font-bold text-slate-500 uppercase mb-4 pl-2 border-l-4 border-purple-500">Nucleation Rate ($J$) vs Pressure Drop ($\Delta P$)</h3>
+                    <div class="flex-grow relative w-full h-full min-h-[300px]">
+                        <canvas id="physicsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+        </div>
     </main>
 
+    <script>
+        // --- 1. Tab Logic ---
+        function switchTab(tabName) {
+            ['theory', 'practice', 'sim', 'physics'].forEach(t => {
+                document.getElementById('content-' + t).classList.add('hidden');
+                const btn = document.getElementById('tab-' + t);
+                btn.classList.remove('active', 'text-orange-600', 'border-orange-500', 'bg-orange-50'); 
+                btn.classList.add('opacity-60');
+            });
+            document.getElementById('content-' + tabName).classList.remove('hidden');
+            const activeBtn = document.getElementById('tab-' + tabName);
+            activeBtn.classList.add('active', 'text-orange-600', 'border-orange-500', 'bg-orange-50');
+            activeBtn.classList.remove('opacity-60');
+
+            if (tabName === 'sim') {
+                if(simChart) setTimeout(() => simChart.resize(), 50);
+            }
+            if (tabName === 'physics') {
+                if(physicsChart) setTimeout(() => physicsChart.resize(), 50);
+                updatePhysicsChart();
+            }
+        }
+
+        // --- 2. Canvas Drawings (Theory Tab) ---
+        function drawPhaseDiagram() {
+            const ctx = document.getElementById('phaseDiagram').getContext('2d');
+            const w = 450, h = 320;
+            ctx.clearRect(0,0,w,h);
+            
+            // Regions
+            ctx.fillStyle = '#f1f5f9'; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(100,0); ctx.lineTo(80,300); ctx.lineTo(0,300); ctx.fill(); // Solid
+            ctx.fillStyle = '#dbeafe'; ctx.beginPath(); ctx.moveTo(100,0); ctx.lineTo(400,0); ctx.lineTo(250,150); ctx.lineTo(80,300); ctx.fill(); // Liquid
+            ctx.fillStyle = '#dcfce7'; ctx.beginPath(); ctx.moveTo(250,150); ctx.lineTo(400,150); ctx.lineTo(400,300); ctx.lineTo(80,300); ctx.fill(); // Gas
+            ctx.fillStyle = 'rgba(251, 146, 60, 0.4)'; ctx.beginPath(); ctx.rect(250, 0, 150, 150); ctx.fill(); // SCF
+
+            // Lines
+            ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(80,300); ctx.lineTo(100,0); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(80,300); ctx.lineTo(250,150); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(250,150); ctx.lineTo(400,150); ctx.setLineDash([5, 5]); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(250,150); ctx.lineTo(250,0); ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Points & Text
+            ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(80,300, 4, 0, 2*Math.PI); ctx.fill();
+            ctx.font = 'bold 12px sans-serif'; ctx.fillText('Triple Point', 90, 290);
+            
+            ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(250,150, 5, 0, 2*Math.PI); ctx.fill();
+            ctx.fillStyle = '#000'; 
+            ctx.fillText('Critical Point (Pc, Tc)', 260, 145);
+
+            ctx.font = 'bold 14px sans-serif';
+            ctx.fillText('SOLID', 20, 150); ctx.fillText('LIQUID', 150, 80); ctx.fillText('GAS', 300, 250);
+            ctx.fillStyle = '#c2410c'; ctx.fillText('SUPERCRITICAL FLUID', 255, 30);
+            
+            // Axes Labels
+            ctx.fillStyle = '#64748b'; ctx.font = 'bold 11px sans-serif';
+            ctx.fillText('Temperature (T)', 200, 315);
+            ctx.save(); ctx.translate(15, 160); ctx.rotate(-Math.PI/2); ctx.fillText('Pressure (P)', 0, 0); ctx.restore();
+        }
+
+        function drawCellStructure(id, count) {
+            const ctx = document.getElementById(id).getContext('2d');
+            const w = 200, h = 200;
+            ctx.clearRect(0,0,w,h);
+            
+            // Draw Box Frame
+            ctx.strokeRect(0,0,w,h);
+
+            if(count === 'low') {
+                // Low Density: 4 large circles (~100px radius scaled)
+                // Represents 200 micron in 400 micron box -> 2 circles fit width-wise
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+                ctx.strokeStyle = '#94a3b8';
+                
+                // Draw 4 large circles loosely
+                const radius = 40; 
+                const positions = [[50,50], [150,50], [50,150], [150,150]];
+                positions.forEach(pos => {
+                    ctx.beginPath();
+                    ctx.arc(pos[0], pos[1], radius, 0, 2*Math.PI);
+                    ctx.fill(); ctx.stroke();
+                });
+            } else {
+                // High Density: 400 small circles (~10px radius scaled)
+                // Represents 20 micron in 400 micron box -> 20 circles fit width-wise
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+                ctx.strokeStyle = '#fdba74';
+                const radius = 4;
+                for(let x=5; x<w; x+=10) {
+                    for(let y=5; y<h; y+=10) {
+                        ctx.beginPath();
+                        ctx.arc(x, y, radius, 0, 2*Math.PI);
+                        ctx.fill(); ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        // --- 3. Sim Logic (Optimization) ---
+        const inputs = { gas: document.getElementById('input-gas'), speed: document.getElementById('input-speed'), temp: document.getElementById('input-temp') };
+        const results = { weight: document.getElementById('res-weight'), warpage: document.getElementById('res-warpage'), sink: document.getElementById('res-sink'), surface: document.getElementById('res-surface'), feedback: document.getElementById('tradeoff-msg') };
+        let simChart = null;
+
+        function calculateSim() {
+            const gas = parseFloat(inputs.gas.value);
+            const speed = parseFloat(inputs.speed.value);
+            const temp = parseFloat(inputs.temp.value);
+
+            document.getElementById('val-gas').innerText = gas.toFixed(2) + "%";
+            document.getElementById('val-speed').innerText = speed;
+            document.getElementById('val-temp').innerText = temp;
+
+            let weightRed = Math.min((gas * 10) + (temp * 0.005), 15);
+            let warpageIdx = Math.max(100 - (gas * 40) - (speed * 0.05), 20);
+            let sinkRisk = gas < 0.2 ? "High" : (gas < 0.4 ? "Medium" : "Low");
+            let sinkScore = gas < 0.2 ? 20 : (gas < 0.4 ? 60 : 100);
+            let surfaceScore = Math.max(Math.min(100 - (gas * 60) + (speed * 0.1) + ((temp-200)*0.3), 100), 10);
+            let surfaceText = surfaceScore > 80 ? "Excellent" : (surfaceScore > 50 ? "Acceptable" : "Swirl Marks");
+
+            results.weight.innerText = "-" + weightRed.toFixed(1) + "%";
+            results.warpage.innerText = warpageIdx.toFixed(0);
+            results.sink.innerText = sinkRisk;
+            results.sink.className = "text-2xl font-black mt-1 " + (sinkScore > 50 ? "text-green-600" : "text-red-500");
+            results.surface.innerText = surfaceText;
+            results.surface.className = "text-2xl font-black mt-1 " + (surfaceScore > 60 ? "text-green-600" : "text-yellow-600");
+
+            // Simplified Expert Feedback
+            if(gas < 0.2) results.feedback.innerHTML = "⚠️ 가스량 부족: Solid 사출과 유사하여 경량화 효과가 미미합니다.";
+            else if(gas > 0.8 && surfaceScore < 50) results.feedback.innerHTML = "⚠️ 표면 불량 경고: 가스 과다로 Swirl Mark 발생 위험이 높습니다.";
+            else if(weightRed > 5 && surfaceScore > 60 && warpageIdx < 50) results.feedback.innerHTML = "✅ Optimal: 중량 절감, 변형 제어, 표면 품질 간의 균형이 양호한 상태입니다.";
+            else results.feedback.innerHTML = "ℹ️ Analysis: 현재 조건은 안정적이나, 추가 최적화가 가능합니다.";
+
+            updateChart(weightRed, warpageIdx, sinkScore, surfaceScore);
+        }
+
+        function initChart() {
+            const ctx = document.getElementById('optimizationChart').getContext('2d');
+            simChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Weight Reduction', 'Warpage Control', 'Sink Mark Safety', 'Surface Quality', 'Productivity'],
+                    datasets: [{ 
+                        label: 'Performance Score', 
+                        data: [0,0,0,0,0], 
+                        backgroundColor: 'rgba(249, 115, 22, 0.2)', 
+                        borderColor: '#f97316', 
+                        borderWidth: 2,
+                        pointBackgroundColor: '#f97316'
+                    }]
+                },
+                options: { 
+                    responsive: true, 
+                    maintainAspectRatio: false, 
+                    scales: { r: { suggestedMin: 0, suggestedMax: 100, ticks: { display: false } } }, 
+                    plugins: { legend: { display: false } } 
+                }
+            });
+        }
+
+        function updateChart(w, wp, s, surf) {
+            let wScore = Math.min((w/15)*100, 100);
+            let wpScore = 100 - (wp - 20); if (wpScore > 100) wpScore = 100;
+            simChart.data.datasets[0].data = [wScore, wpScore, s, surf, 80];
+            simChart.update();
+        }
+
+        inputs.gas.addEventListener('input', calculateSim);
+        inputs.speed.addEventListener('input', calculateSim);
+        inputs.temp.addEventListener('input', calculateSim);
+
+        // --- 4. Physics Logic (Fitting) ---
+        let physicsChart = null;
+        let currentGas = 'N2';
+        const physInputs = { f1: document.getElementById('input-f1'), f2: document.getElementById('input-f2') };
+        const physDisplays = { f1: document.getElementById('val-f1'), f2: document.getElementById('val-f2') };
+
+        function setGas(gas) {
+            currentGas = gas;
+            const btnN2 = document.getElementById('btn-n2');
+            const btnCO2 = document.getElementById('btn-co2');
+            if(gas === 'N2') {
+                btnN2.className = "flex-1 py-2 text-xs font-bold rounded shadow-sm bg-white text-purple-700 border border-slate-200 transition";
+                btnCO2.className = "flex-1 py-2 text-xs font-bold rounded text-slate-500 hover:bg-white hover:shadow-sm transition";
+                physInputs.f1.value = 1.0; physInputs.f2.value = 1.0;
+            } else {
+                btnCO2.className = "flex-1 py-2 text-xs font-bold rounded shadow-sm bg-white text-purple-700 border border-slate-200 transition";
+                btnN2.className = "flex-1 py-2 text-xs font-bold rounded text-slate-500 hover:bg-white hover:shadow-sm transition";
+                physInputs.f1.value = 1.2; physInputs.f2.value = 0.8;
+            }
+            updatePhysicsChart();
+        }
+
+        function getCurveData(gas, f1, f2) {
+            let data = [];
+            let baseK = gas === 'N2' ? 600 : 300; 
+            let preFactor = gas === 'N2' ? 1.0 : 1.3; 
+            for (let dP = 1; dP <= 60; dP += 1) {
+                let J = f1 * preFactor * Math.exp(-(baseK * f2) / (dP * dP)) * 100;
+                data.push(J);
+            }
+            return data;
+        }
+
+        function initPhysicsChart() {
+            const ctx = document.getElementById('physicsChart').getContext('2d');
+            physicsChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: Array.from({length: 60}, (_, i) => i + 1),
+                    datasets: [
+                        { label: 'Fitted Model', data: [], borderColor: '#7e22ce', borderWidth: 3, fill: false, tension: 0.4, pointRadius: 0 },
+                        { label: 'Experimental Reference', data: [], borderColor: '#cbd5e1', borderDash: [5,5], borderWidth: 2, pointRadius: 0 }
+                    ]
+                },
+                options: { 
+                    responsive: true, 
+                    maintainAspectRatio: false, 
+                    scales: { 
+                        x: { title: { display: true, text: 'Pressure Drop (ΔP)' } }, 
+                        y: { title: { display: true, text: 'Nucleation Rate (J)' }, min: 0 } 
+                    },
+                    plugins: { tooltip: { enabled: true } }
+                }
+            });
+        }
+
+        function updatePhysicsChart() {
+            const f1 = parseFloat(physInputs.f1.value);
+            const f2 = parseFloat(physInputs.f2.value);
+            physDisplays.f1.innerText = f1.toFixed(1);
+            physDisplays.f2.innerText = f2.toFixed(1);
+            physicsChart.data.datasets[0].data = getCurveData(currentGas, f1, f2);
+            physicsChart.data.datasets[1].data = getCurveData(currentGas, 1.0, 1.0);
+            physicsChart.update();
+        }
+
+        physInputs.f1.addEventListener('input', updatePhysicsChart);
+        physInputs.f2.addEventListener('input', updatePhysicsChart);
+
+        window.onload = function() {
+            initChart();
+            calculateSim();
+            initPhysicsChart();
+            updatePhysicsChart();
+            drawPhaseDiagram();
+            drawCellStructure('cellLow', 'low');
+            drawCellStructure('cellHigh', 'high');
+        };
+    </script>
 </body>
 </html>
